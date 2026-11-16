@@ -53,7 +53,11 @@ public class EditProfileActivity extends Activity {
         int checked = ((RadioGroup) findViewById(R.id.gender_group)).getCheckedRadioButtonId();
         p.gender = checked == R.id.gender_male ? 0 : checked == R.id.gender_female ? 1 : 2;
         for (int i = 0; i < hobbyViews.length; i++) p.hobbies[i] = ((CheckBox) findViewById(hobbyViews[i])).isChecked();
-        p.avatar = draftAvatar;
+        p.setAvatar(draftAvatar);
+        if (!((CardGameApplication) getApplication()).saveProfile()) {
+            notifyUser(R.string.save_failed);
+            return;
+        }
         finish();
     }
     private void takeAvatar() {

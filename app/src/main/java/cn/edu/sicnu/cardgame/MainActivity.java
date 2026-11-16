@@ -1,43 +1,59 @@
 package cn.edu.sicnu.cardgame;
 
 import android.app.Activity;
-import android.content.Intent;
+import android.app.Fragment;
 import android.os.Bundle;
-import android.widget.ImageView;
-import android.widget.TextView;
-import cn.edu.sicnu.cardgame.model.PlayerProfile;
+import android.view.View;
 
 public class MainActivity extends Activity {
+    private static final String TAB = "selectedTab";
+    private int selectedTab = R.id.tab_profile;
+
     @Override protected void onCreate(Bundle state) {
-        super.onCreate(state); setContentView(R.layout.activity_main);
-        findViewById(R.id.edit_profile).setOnClickListener(v -> startActivity(new Intent(this, EditProfileActivity.class)));
-        findViewById(R.id.play_game).setOnClickListener(v -> startActivity(new Intent(this, GameActivity.class)));
-    }
-    @Override protected void onResume() {
-        super.onResume();
-        PlayerProfile p = ((CardGameApplication) getApplication()).getProfile();
-        row(R.id.profile_name, R.string.name_label, p.name);
-        row(R.id.profile_student, R.string.student_label, p.student);
-        row(R.id.profile_phone, R.string.phone_label, p.phone);
-        row(R.id.profile_email, R.string.email_label, p.email);
-        int[] genders = {R.string.male, R.string.female, R.string.unspecified};
-        row(R.id.profile_gender, R.string.gender_label, getString(genders[p.gender]));
-        int[] hobbies = {R.string.hobby_travel, R.string.hobby_reading, R.string.hobby_game, R.string.hobby_shopping};
-        StringBuilder selected = new StringBuilder();
-        for (int i = 0; i < hobbies.length; i++) if (p.hobbies[i]) {
-            if (selected.length() > 0) selected.append(getString(R.string.separator));
-            selected.append(getString(hobbies[i]));
+        super.onCreate(state);
+        setContentView(R.layout.activity_main);
+        findViewById(R.id.tab_profile).setOnClickListener(v -> select(v.getId()));
+        findViewById(R.id.tab_pair).setOnClickListener(v -> select(v.getId()));
+        findViewById(R.id.tab_triple).setOnClickListener(v -> select(v.getId()));
+        if (state == null) {
+            select(selectedTab);
+        } else {
+            selectedTab = state.getInt(TAB, R.id.tab_profile);
+            markTab();
         }
-        row(R.id.profile_hobbies, R.string.hobbies_label, selected.length() == 0 ? getString(R.string.no_hobbies) : selected.toString());
-        ((TextView) findViewById(R.id.profile_best)).setText(getString(R.string.best_score, p.getHighestScore()));
-        ImageView avatar = findViewById(R.id.avatar);
-        if (p.avatar == null) avatar.setImageResource(R.drawable.ic_avatar);
-        else avatar.setImageBitmap(p.avatar);
     }
-    private void row(int view, int label, String value) {
-        ((TextView) findViewById(view)).setText(getString(R.string.profile_row, getString(label),
-                value.isEmpty() ? getString(R.string.unfilled) : value));
+
+    private void select(int tab) {
+        if (tab == selectedTab && getFragmentManager().findFragmentById(R.id.fragment_container) != null) {
+            return;
+        }
+        selectedTab = tab;
+        Fragment page;
+        if (tab == R.id.tab_pair) {
+            page = new TwoCardGameFragment();
+        } else if (tab == R.id.tab_triple) {
+            page = new ThreeCardGameFragment();
+        } else {
+            page = new ProfileFragment();
+        }
+        getFragmentManager().beginTransaction().replace(R.id.fragment_container, page).commit();
+        markTab();
     }
+
+    private void markTab() {
+        int[] tabs = {R.id.tab_profile, R.id.tab_pair, R.id.tab_triple};
+        for (int tab : tabs) {
+            View button = findViewById(tab);
+            button.setSelected(tab == selectedTab);
+            button.setEnabled(tab != selectedTab);
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putInt(TAB, selectedTab);
+        super.onSaveInstanceState(state);
+    }
+
     @Override public boolean onCreateOptionsMenu(android.view.Menu menu) {
         menu.add(0,1,0,R.string.about).setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
         return true;

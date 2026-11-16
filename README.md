@@ -1,4 +1,11 @@
-# Android实验五 RecyclerView翻牌游戏
+# 实验六 多Fragment应用
+
+从实验五 Dev 继续开发。应用在同一个主界面中提供玩家档案、两张牌游戏和三张牌游戏，三份状态分别保存到应用私有文件。
+
+使用 JDK 17 和 Android SDK 35 构建。报告与模拟器实拍在 docs 目录，运行截图在 docs/lab6-screenshots。
+
+## 实验五开发记录
+\n# Android实验五 RecyclerView翻牌游戏
 陈浩然 / 2024110203 / 2024级2班
 
 独立Android Studio项目，基于实验四建立Main基线，再在Dev分支实现实验五。
